@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pytest
+        run: pytest -q
+
+      - name: Execute notebooks headless
+        run: |
+          mkdir -p /tmp/bb84-nb
+          python -m jupyter nbconvert --to notebook --execute \
+            --output-dir /tmp/bb84-nb \
+            notebook/QT001_core.ipynb \
+            notebook/QT002_sentinel.ipynb \
+            notebook/QT003_aece.ipynb
+          python -m jupyter nbconvert --to notebook --execute \
+            --ExecutePreprocessor.timeout=600 \
+            --output /tmp/bb84-executed.ipynb \
+            notebook/bb84.ipynb
