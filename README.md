@@ -12,28 +12,54 @@ I tested whether mixing sentinel qubits into BB84 and training a random forest (
 
 ![delta qber per session](https://github.com/sreecharan-desu/bb84-qkd/raw/main/plots/fingerprint_analysis.png)
 
-## Run locally
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `bb84_core.py` | Polarization model: `prepare`, `measure`, `BB84SentinelProtocol` (noisy fiber with depolarization, bursts, drift, sentinel mask), `EveAttacker` (blind intercept-resend), `session_qber` |
+| `demo.py` | CLI comparing a noise-only session with a blind-eavesdropper session |
+| `notebook/` | Study notebooks; `bb84.ipynb` regenerates the figures in `plots/` |
+| `tests/` | pytest suite (pure Python, seeded, offline) |
+| `paper/`, `docs/` | Corrected paper; superseded course reports |
+
+## Setup
 
 ```bash
-pip install -r requirements.txt
-jupyter notebook notebook/bb84.ipynb   # regenerates plots/
-python demo.py
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
 ```
 
-Corrected paper: [paper/bb84_corrected_paper.pdf](paper/bb84_corrected_paper.pdf). Original course reports in `docs/` are superseded — see [docs/CORRECTION.md](docs/CORRECTION.md).
-
-## Stack
-
-Python 3.9+ · numpy · scikit-learn · matplotlib · jupyter
-
-## Tests
+## Usage
 
 ```bash
-pip install -r requirements.txt
+python demo.py                      # defaults: 4000 qubits, Eve intercepts 50%
+python demo.py --p-intercept 0.2 --seed 1
+jupyter notebook notebook/bb84.ipynb
+```
+
+```python
+import random
+from bb84_core import session_qber
+
+session_qber(None, n=5000, rng=random.Random(0))  # noise only
+session_qber(0.5, n=5000, rng=random.Random(0))  # blind Eve, 50% intercept
+```
+
+Invalid parameters (probabilities outside [0, 1], `n_bits < 1`, bad bit/basis) raise `ValueError`.
+
+## Tests and checks
+
+```bash
 pytest -q
+ruff check . && ruff format --check .
+mypy bb84_core.py demo.py
 ```
 
-Sanity checks: wrong-basis measurement ~50/50, noiseless intercept-resend QBER ≈ 25%·p, noise-only QBER under the abort threshold. CI also executes the notebooks headless with nbconvert.
+Tests cover wrong-basis measurement (~50/50), noiseless intercept-resend QBER (about 25% x intercept rate), noise-only QBER under the 11% abort threshold, input validation and seeded reproducibility. CI (`.github/workflows/ci.yml`) runs lint, typecheck, pytest and headless execution of the notebooks.
+
+## Deployment
+
+This is a research codebase, not a service; there is nothing to deploy. Results are reproducible by running the notebooks with the pinned seeds.
 
 ## License
 

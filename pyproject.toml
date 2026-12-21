@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 100
+extend-exclude = ["notebook"]
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["UP045", "UP007"]
+
+[tool.mypy]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import random
+from typing import Any
 
 import numpy as np
 
@@ -11,8 +12,15 @@ import numpy as np
 BASIS_ANGLE = {0: 0.0, 1: np.pi / 4}
 
 
+def _check_prob(name: str, value: float) -> None:
+    if not 0.0 <= value <= 1.0:
+        raise ValueError(f"{name} must be in [0, 1], got {value!r}")
+
+
 def prepare(bit: int, basis: int) -> float:
     """Polarization angle for Alice's bit in her basis."""
+    if bit not in (0, 1) or basis not in BASIS_ANGLE:
+        raise ValueError(f"bit and basis must be 0 or 1, got bit={bit!r}, basis={basis!r}")
     return BASIS_ANGLE[basis] + (np.pi / 2) * bit
 
 
@@ -38,6 +46,17 @@ class BB84SentinelProtocol:
         jitter: float = 0.02,
         rng: random.Random | None = None,
     ):
+        if n_bits < 1:
+            raise ValueError(f"n_bits must be >= 1, got {n_bits!r}")
+        if burst_len < 0 or drift_period <= 0 or jitter < 0 or drift_amp < 0:
+            raise ValueError("burst_len, drift_amp and jitter must be >= 0; drift_period > 0")
+        for name, val in (
+            ("p_sentinel", p_sentinel),
+            ("p_depol", p_depol),
+            ("p_burst", p_burst),
+            ("p_burst_depol", p_burst_depol),
+        ):
+            _check_prob(name, val)
         self.rng = rng or random.Random()
         self.n_bits = n_bits
         self.p_depol = p_depol
@@ -54,12 +73,11 @@ class BB84SentinelProtocol:
         self.phase = r.random() * 2 * np.pi
 
     def drift(self, t: int) -> float:
-        return (
-            self.drift_amp * math.sin(2 * np.pi * t / self.drift_period + self.phase)
-            + self.rng.gauss(0, self.jitter)
-        )
+        return self.drift_amp * math.sin(
+            2 * np.pi * t / self.drift_period + self.phase
+        ) + self.rng.gauss(0, self.jitter)
 
-    def simulate_session(self, eve=None):
+    def simulate_session(self, eve: EveAttacker | None = None) -> tuple[list[int], list[int]]:
         r = self.rng
         bob_bases = np.array([r.randint(0, 1) for _ in range(self.n_bits)])
         bob_results = np.zeros(self.n_bits, dtype=int)
@@ -81,8 +99,9 @@ class BB84SentinelProtocol:
             bob_results[i] = measure(phi, bob_bases[i], r)
         return self.sift(bob_results, bob_bases)
 
-    def sift(self, bob_results, bob_bases):
-        k_err, s_err = [], []
+    def sift(self, bob_results: np.ndarray, bob_bases: np.ndarray) -> tuple[list[int], list[int]]:
+        k_err: list[int] = []
+        s_err: list[int] = []
         for i in range(self.n_bits):
             if self.alice_bases[i] == bob_bases[i]:
                 err = int(self.alice_bits[i] != bob_results[i])
@@ -99,6 +118,8 @@ class EveAttacker:
         smart: bool = False,
         rng: random.Random | None = None,
     ):
+        if p_intercept < 0:
+            raise ValueError(f"p_intercept must be >= 0, got {p_intercept!r}")
         self.p = p_intercept
         self.smart = smart
         self.rng = rng or random.Random()
@@ -114,9 +135,18 @@ class EveAttacker:
         return phi
 
 
-def session_qber(eve_p, n=5000, rng=None, **kw):
+def session_qber(
+    eve_p: float | None,
+    n: int = 5000,
+    rng: random.Random | None = None,
+    **kw: Any,
+) -> float:
+    """Overall QBER of one simulated session (sentinel and key bits pooled)."""
     rng = rng or random.Random(0)
     pr = BB84SentinelProtocol(n_bits=n, rng=random.Random(rng.random()), **kw)
     eve = EveAttacker(eve_p, rng=random.Random(rng.random())) if eve_p is not None else None
     k, s = pr.simulate_session(eve)
-    return float(np.mean(k + s))
+    errors = k + s
+    if not errors:
+        raise ValueError("no sifted bits; increase n")
+    return float(np.mean(errors))

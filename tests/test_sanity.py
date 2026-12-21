@@ -4,7 +4,7 @@ import random
 
 import numpy as np
 
-from bb84_core import EveAttacker, BB84SentinelProtocol, measure, prepare, session_qber
+from bb84_core import measure, prepare, session_qber
 
 
 def test_wrong_basis_is_fifty_fifty():
