@@ -20,7 +20,7 @@ I tested whether mixing sentinel qubits into BB84 and training a random forest (
 | `demo.py` | CLI comparing a noise-only session with a blind-eavesdropper session |
 | `notebook/` | Study notebooks; `bb84.ipynb` regenerates the figures in `plots/` |
 | `tests/` | pytest suite (pure Python, seeded, offline) |
-| `paper/`, `docs/` | Corrected paper; superseded course reports |
+| `paper/` | Corrected paper (Markdown, LaTeX, PDF) |
 
 ## Setup
 
@@ -56,10 +56,6 @@ mypy bb84_core.py demo.py
 ```
 
 Tests cover wrong-basis measurement (~50/50), noiseless intercept-resend QBER (about 25% x intercept rate), noise-only QBER under the 11% abort threshold, input validation and seeded reproducibility. CI (`.github/workflows/ci.yml`) runs lint, typecheck, pytest and headless execution of the notebooks.
-
-## Deployment
-
-This is a research codebase, not a service; there is nothing to deploy. Results are reproducible by running the notebooks with the pinned seeds.
 
 ## License
 
