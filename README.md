@@ -1,6 +1,6 @@
-# bb84-qkd
+# kumquat
 
-[![CI](https://github.com/sreecharan-desu/bb84-qkd/actions/workflows/ci.yml/badge.svg)](https://github.com/sreecharan-desu/bb84-qkd/actions/workflows/ci.yml)
+[![CI](https://github.com/sreecharan-desu/kumquat/actions/workflows/ci.yml/badge.svg)](https://github.com/sreecharan-desu/kumquat/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 BB84 with sentinel qubits: a negative-result study.
@@ -10,7 +10,7 @@ BB84 with sentinel qubits: a negative-result study.
 
 I tested whether mixing sentinel qubits into BB84 and training a random forest (AECE) on sentinel-vs-key error stats could catch a blind eavesdropper under the usual ~11% QBER abort. With a corrected polarization model, sentinels add nothing beyond the overall error rate, and the extra abort rule never raises the secure key rate.
 
-![delta qber per session](https://github.com/sreecharan-desu/bb84-qkd/raw/main/plots/fingerprint_analysis.png)
+![delta qber per session](https://github.com/sreecharan-desu/kumquat/raw/main/plots/fingerprint_analysis.png)
 
 ## Layout
 
