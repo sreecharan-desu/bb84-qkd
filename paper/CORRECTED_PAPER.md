@@ -1,6 +1,6 @@
 # Do Sentinel Qubits Help Detect Sub-Threshold Eavesdropping in BB84? A Negative Result
 
-**Sree Charan Desu**, IIIT Andhra Pradesh (sreecharan309@gmail.com)
+**Sree Charan Desu**, IIIT Andhra Pradesh
 
 > This document replaces the claims of an earlier draft (in the git history). That draft reported that sentinel-qubit error fingerprints plus a random-forest classifier (AECE) detect sub-threshold eavesdropping and raise the secure key rate. Those results came from a simulator with physics bugs (Section 2). The corrected PDF is `bb84_corrected_paper.pdf` (LaTeX source: `corrected_paper.tex`). Every number below comes from `notebook/bb84.ipynb`.
 
